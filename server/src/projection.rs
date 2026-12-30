@@ -37,6 +37,9 @@ fn allowed(message: &str) -> &'static [&'static str] {
         "entity.AnnouncementExternalContent" => &["id", "bannerPath"],
         "app.arena.ArenaRankingResponse" => &["ranking", "maxRank"],
         "entity.ArenaRankingEntry" => &["profile", "deck", "rank", "point"],
+        "app.arena.ArenaRewardsResponse" => &["masterRanking", "bandRankings"],
+        "entity.ArenaMasterRanking" => &["maxRank"],
+        "entity.ArenaBandRankings" => &["bandId", "maxRank"],
         "entity.PlayerSimpleProfile" => &[
             "id",
             "name",
@@ -130,7 +133,17 @@ fn allowed(message: &str) -> &'static [&'static str] {
     }
 }
 pub fn permitted(mode: ResponseMode, method: &str) -> bool {
-    mode != ResponseMode::Public || method != "circle-recommendations"
+    if mode != ResponseMode::Public {
+        return true;
+    }
+    !matches!(
+        method,
+        "circle-recommendations"
+            | "arena-top"
+            | "arena-my-rank"
+            | "arena-consecutive-wins"
+            | "arena-matching-histories"
+    )
 }
 pub fn project(method: &str, value: &Value) -> Result<Value, ClientError> {
     let method = moenotes_client::METHODS
@@ -213,6 +226,47 @@ mod tests {
             json!({"totalFavorite":"9"})
         );
         assert!(!permitted(ResponseMode::Public, "circle-recommendations"));
+        for method in [
+            "arena-top",
+            "arena-my-rank",
+            "arena-consecutive-wins",
+            "arena-matching-histories",
+        ] {
+            assert!(!permitted(ResponseMode::Public, method), "{method}");
+            assert!(permitted(ResponseMode::Raw, method), "{method}");
+        }
+        assert!(permitted(ResponseMode::Public, "arena-rewards"));
+        assert!(permitted(ResponseMode::Public, "arena-ranking"));
+        assert!(permitted(ResponseMode::Public, "deck-trend"));
+    }
+    #[test]
+    fn arena_rewards_keeps_only_global_census_fields() {
+        let value = json!({
+            "season": {"mp": 9, "maxPoint": 100},
+            "masterRanking": {"myRank": 7, "maxRank": 100, "newSecret": "no"},
+            "bandRankings": [
+                {"bandId": 2, "myRank": 3, "maxRank": 50, "newSecret": "no"},
+                {"bandId": 0, "maxRank": 10}
+            ],
+            "masterPromotionRewards": [{"arenaPromotionRewardId": 1}],
+            "bandPromotionRewards": [{"bandId": 2, "arenaPromotionRewardId": 1}],
+            "newSecret": "no"
+        });
+        let out = project("arena-rewards", &value).unwrap();
+        assert_eq!(
+            out,
+            json!({
+                "masterRanking": {"maxRank": 100},
+                "bandRankings": [
+                    {"bandId": 2, "maxRank": 50},
+                    {"bandId": 0, "maxRank": 10}
+                ]
+            })
+        );
+        assert!(!out.to_string().contains("no"));
+        assert!(!out.to_string().contains("myRank"));
+        assert!(!out.to_string().contains("season"));
+        assert!(!out.to_string().contains("Promotion"));
     }
     #[test]
     fn challenge_total_ranking_drops_personal_fields_but_keeps_rows() {

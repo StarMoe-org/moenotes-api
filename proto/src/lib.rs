@@ -151,7 +151,7 @@ mod tests {
     fn jp_challenge_total_ranking_and_live_ranking_are_reflected() {
         let jp = pool_for_region("jp");
         assert_eq!(jp.files().count(), 117);
-        assert_eq!(jp.services().map(|s| s.methods().len()).sum::<usize>(), 253);
+        assert_eq!(jp.services().map(|s| s.methods().len()).sum::<usize>(), 255);
         let service = jp.get_service_by_name("app.event.EventService").unwrap();
         let rpc = service
             .methods()
@@ -215,6 +215,112 @@ mod tests {
         );
         let player = jp.get_service_by_name("app.player.PlayerService").unwrap();
         assert!(player.methods().any(|m| m.name() == "GetPlayerList"));
+    }
+
+    #[test]
+    fn jp_arena_descriptors_are_reflected() {
+        let jp = pool_for_region("jp");
+        assert_eq!(jp.files().count(), 117);
+        assert_eq!(jp.services().map(|s| s.methods().len()).sum::<usize>(), 255);
+        assert!(jp.get_message_by_name("entity.Notification").is_some());
+        let service = jp.get_service_by_name("app.arena.ArenaService").unwrap();
+        for name in [
+            "ReportPenalty",
+            "ArenaTop",
+            "ConsecutiveWins",
+            "DeckTrend",
+            "ArenaRewards",
+            "ArenaRanking",
+            "ArenaMyRank",
+            "MatchingHistories",
+            "SaveDedicatedDecks",
+            "ReportSeasonResultShown",
+            "ReceivePromotionReward",
+        ] {
+            assert!(
+                service.methods().any(|m| m.name() == name),
+                "missing JP ArenaService/{name}"
+            );
+        }
+        let rewards = service
+            .methods()
+            .find(|m| m.name() == "ArenaRewards")
+            .unwrap();
+        assert_eq!(rewards.input().full_name(), "app.arena.ArenaRewardsRequest");
+        assert_eq!(
+            rewards.output().full_name(),
+            "app.arena.ArenaRewardsResponse"
+        );
+        let top = service.methods().find(|m| m.name() == "ArenaTop").unwrap();
+        assert_eq!(top.input().full_name(), "app.arena.ArenaTopRequest");
+        assert_eq!(top.output().full_name(), "app.arena.ArenaTopResponse");
+        let trend = service.methods().find(|m| m.name() == "DeckTrend").unwrap();
+        let request = trend.input();
+        let music = request.get_field_by_name("music_id").unwrap();
+        assert_eq!(music.number(), 1);
+        assert_eq!(music.kind(), prost_reflect::Kind::Int64);
+        assert_eq!(
+            music
+                .options()
+                .get_field_by_name("deprecated")
+                .and_then(|v| v.as_bool()),
+            Some(true)
+        );
+        let season = request.get_field_by_name("arena_season_id").unwrap();
+        assert_eq!(season.number(), 2);
+        assert_eq!(season.kind(), prost_reflect::Kind::Int64);
+        let band = request.get_field_by_name("band_id").unwrap();
+        assert_eq!(band.number(), 3);
+        assert_eq!(band.kind(), prost_reflect::Kind::Int64);
+        let response = top.output();
+        let notification = response.get_field_by_name("notification").unwrap();
+        assert_eq!(notification.number(), 11);
+        assert_eq!(
+            notification.kind().as_message().unwrap().full_name(),
+            "entity.Notification"
+        );
+        let season_rewards = response
+            .get_field_by_name("arena_season_reward_ids")
+            .unwrap();
+        assert_eq!(season_rewards.number(), 12);
+        assert!(season_rewards.is_list());
+        assert_eq!(season_rewards.kind(), prost_reflect::Kind::Int64);
+        let ranking_rewards = response
+            .get_field_by_name("arena_ranking_reward_ids")
+            .unwrap();
+        assert_eq!(ranking_rewards.number(), 13);
+        assert!(ranking_rewards.is_list());
+        assert_eq!(ranking_rewards.kind(), prost_reflect::Kind::Int64);
+        let consecutive = response
+            .get_field_by_name("arena_consecutive_wins")
+            .unwrap();
+        assert_eq!(consecutive.number(), 14);
+        assert!(consecutive.is_list());
+        assert_eq!(
+            consecutive.kind().as_message().unwrap().full_name(),
+            "entity.ArenaConsecutiveWins"
+        );
+        let rewards_response = rewards.output();
+        assert_eq!(
+            rewards_response
+                .get_field_by_name("master_ranking")
+                .unwrap()
+                .kind()
+                .as_message()
+                .unwrap()
+                .full_name(),
+            "entity.ArenaMasterRanking"
+        );
+        assert_eq!(
+            rewards_response
+                .get_field_by_name("band_rankings")
+                .unwrap()
+                .kind()
+                .as_message()
+                .unwrap()
+                .full_name(),
+            "entity.ArenaBandRankings"
+        );
     }
 
     /// The 1.1.0 client descriptors no longer contain these; the snapshot keeps

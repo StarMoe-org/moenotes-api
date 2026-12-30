@@ -259,6 +259,17 @@ async fn path_aliases_encode_the_same_requests_as_legacy_routes() {
             "/v1/arena/deck-trend?arenaSeasonId=7&musicId=69",
         ),
         (
+            "/v1/arena/7/band/2/deck-trend",
+            "/v1/arena/deck-trend?arenaSeasonId=7&bandId=2",
+        ),
+        ("/v1/arena/7/rewards", "/v1/arena/rewards?arenaSeasonId=7"),
+        ("/v1/arena/7/top", "/v1/arena/top?arenaSeasonId=7"),
+        ("/v1/arena/7/my-rank", "/v1/arena/my-rank?arenaSeasonId=7"),
+        (
+            "/v1/arena/7/consecutive-wins",
+            "/v1/arena/consecutive-wins?arenaSeasonId=7",
+        ),
+        (
             "/v1/event/challenge/8/ranking",
             "/v1/event/challenge-ranking?challengeMusicId=8",
         ),
@@ -306,8 +317,8 @@ async fn path_aliases_encode_the_same_requests_as_legacy_routes() {
     }
     let tw = tw.calls.lock().unwrap();
     let en = en.calls.lock().unwrap();
-    assert_eq!(tw.len(), 16);
-    assert_eq!(en.len(), 16);
+    assert_eq!(tw.len(), 21);
+    assert_eq!(en.len(), 21);
     for (a, b) in tw.iter().zip(en.iter()) {
         assert_eq!(a.method().name, b.method().name);
         assert_eq!(a.encode(), b.encode());
@@ -372,7 +383,43 @@ async fn aliases_keep_authentication_methods_body_limits_and_public_policy() {
             .status(),
         StatusCode::FORBIDDEN
     );
+    for path in [
+        "/v1/arena/top?arenaSeasonId=1",
+        "/v1/arena/my-rank?arenaSeasonId=1",
+        "/v1/arena/consecutive-wins?arenaSeasonId=1",
+        "/v1/arena/matching-histories",
+        "/v1/en/arena/1/top",
+        "/v1/en/arena/1/my-rank",
+        "/v1/en/arena/1/consecutive-wins",
+    ] {
+        let response = app.clone().oneshot(request(path)).await.unwrap();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN, "{path}");
+        let body: serde_json::Value =
+            serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes())
+                .unwrap();
+        assert_eq!(body["error"]["kind"], "response_policy", "{path}");
+    }
     assert!(tw.calls.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn public_arena_rewards_and_deck_trend_band_alias_are_allowed() {
+    let (app, tw, _) = app(ResponseMode::Public, true);
+    for path in [
+        "/v1/arena/rewards?arenaSeasonId=7",
+        "/v1/arena/7/rewards",
+        "/v1/arena/deck-trend?arenaSeasonId=7&bandId=2",
+        "/v1/arena/7/band/2/deck-trend",
+        "/v1/arena/deck-trend?arenaSeasonId=7&musicId=69",
+        "/v1/arena/7/music/69/deck-trend",
+    ] {
+        assert_eq!(
+            app.clone().oneshot(request(path)).await.unwrap().status(),
+            StatusCode::OK,
+            "{path}"
+        );
+    }
+    assert_eq!(tw.calls.lock().unwrap().len(), 3);
 }
 
 #[tokio::test]

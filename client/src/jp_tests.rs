@@ -132,6 +132,71 @@ fn paths_asset_selection_and_credential_binding() {
         "/app.event.EventService/GetChallengeMusicTotalRanking"
     );
 }
+#[test]
+#[allow(deprecated)]
+fn arena_read_only_queries_resolve_with_jp_descriptors() {
+    use crate::generated::app::arena::{
+        ArenaMyRankRequest, ArenaRankingRequest, ArenaRewardsRequest, ArenaTopRequest,
+        ConsecutiveWinsRequest, DeckTrendRequest, MatchingHistoriesRequest,
+    };
+    let cases = [
+        (
+            Query::ArenaRanking(ArenaRankingRequest {
+                arena_season_id: 7,
+                band_id: Some(2),
+                ranking_start: 1,
+                ranking_end: 100,
+            }),
+            "/app.arena.ArenaService/ArenaRanking",
+        ),
+        (
+            Query::DeckTrend(DeckTrendRequest {
+                music_id: 69,
+                arena_season_id: 7,
+                band_id: 0,
+            }),
+            "/app.arena.ArenaService/DeckTrend",
+        ),
+        (
+            Query::ArenaRewards(ArenaRewardsRequest { arena_season_id: 7 }),
+            "/app.arena.ArenaService/ArenaRewards",
+        ),
+        (
+            Query::ArenaTop(ArenaTopRequest { arena_season_id: 7 }),
+            "/app.arena.ArenaService/ArenaTop",
+        ),
+        (
+            Query::ArenaMyRank(ArenaMyRankRequest { arena_season_id: 7 }),
+            "/app.arena.ArenaService/ArenaMyRank",
+        ),
+        (
+            Query::ConsecutiveWins(ConsecutiveWinsRequest { arena_season_id: 7 }),
+            "/app.arena.ArenaService/ConsecutiveWins",
+        ),
+        (
+            Query::MatchingHistories(MatchingHistoriesRequest {}),
+            "/app.arena.ArenaService/MatchingHistories",
+        ),
+    ];
+    let pool = moenotes_proto::pool_for_region("jp");
+    for (query, path) in cases {
+        query.validate().unwrap();
+        let method = query.method_for_region("jp").unwrap();
+        assert_eq!(method.path, path);
+        let (service, name) = path[1..].split_once('/').unwrap();
+        let rpc = pool
+            .get_service_by_name(service)
+            .unwrap()
+            .methods()
+            .find(|m| m.name() == name)
+            .unwrap_or_else(|| panic!("missing JP RPC {path}"));
+        assert_eq!(rpc.input().full_name(), method.input);
+        assert_eq!(rpc.output().full_name(), method.output);
+        assert!(pool.get_message_by_name(method.input).is_some());
+        assert!(pool.get_message_by_name(method.output).is_some());
+    }
+}
+
 #[tokio::test]
 async fn version_registration_persistence_and_override_are_explicit() {
     let (client, mock) = setup();

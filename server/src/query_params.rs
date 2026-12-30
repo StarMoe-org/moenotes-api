@@ -146,7 +146,10 @@ pub(crate) fn required(method: &str, field: &str) -> bool {
     match method {
         "announcement" => field == "id",
         "arena-ranking" => matches!(field, "arenaSeasonId" | "rankingStart" | "rankingEnd"),
-        "deck-trend" => matches!(field, "musicId" | "arenaSeasonId"),
+        "arena-rewards" | "arena-top" | "arena-my-rank" | "arena-consecutive-wins" => {
+            field == "arenaSeasonId"
+        }
+        "deck-trend" => field == "arenaSeasonId",
         "circle" => field == "circleId",
         "challenge-ranking" => field == "challengeMusicId",
         "challenge-total-ranking" => field == "eventId",
@@ -232,6 +235,39 @@ mod tests {
                 .unwrap()
                 .encode()
         );
+    }
+
+    #[test]
+    fn deck_trend_and_arena_read_queries_accept_their_required_keys() {
+        for (method, raw) in [
+            ("deck-trend", "arenaSeasonId=5&bandId=2"),
+            ("deck-trend", "arenaSeasonId=5&musicId=7"),
+            ("deck-trend", "arenaSeasonId=5&bandId=2&musicId=7"),
+            ("deck-trend", "arenaSeasonId=5&musicId=7&bandId=0"),
+            ("arena-rewards", "arenaSeasonId=5"),
+            ("arena-top", "arenaSeasonId=5"),
+            ("arena-my-rank", "arenaSeasonId=5"),
+            ("arena-consecutive-wins", "arenaSeasonId=5"),
+            ("arena-matching-histories", ""),
+        ] {
+            assert!(parse(method, Some(raw)).is_ok(), "{method}: {raw}");
+        }
+        assert!(parse("arena-matching-histories", None).is_ok());
+        for (method, raw) in [
+            ("deck-trend", "arenaSeasonId=5"),
+            ("deck-trend", "arenaSeasonId=5&bandId=0"),
+            ("deck-trend", "arenaSeasonId=5&musicId=0"),
+            ("deck-trend", "arenaSeasonId=5&bandId=-1&musicId=7"),
+            ("deck-trend", "bandId=2"),
+            ("arena-rewards", "arenaSeasonId=0"),
+            ("arena-top", "arenaSeasonId=-1"),
+            ("arena-my-rank", "arenaSeasonId="),
+            ("arena-consecutive-wins", "arenaSeasonId=1&arenaSeasonId=2"),
+            ("arena-rewards", "unknown=1"),
+            ("arena-matching-histories", "unknown=1"),
+        ] {
+            assert!(parse(method, Some(raw)).is_err(), "{method}: {raw}");
+        }
     }
 
     #[test]

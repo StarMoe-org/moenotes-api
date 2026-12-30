@@ -25,6 +25,11 @@ fn v1_public_openapi_contract_is_frozen() {
             "/v1/announcements",
             "/v1/arena/ranking",
             "/v1/arena/deck-trend",
+            "/v1/arena/rewards",
+            "/v1/arena/top",
+            "/v1/arena/my-rank",
+            "/v1/arena/consecutive-wins",
+            "/v1/arena/matching-histories",
             "/v1/circle",
             "/v1/circles/recommended",
             "/v1/circles/search",
@@ -104,6 +109,18 @@ impl QueryClient for Fake {
             DynamicMessage::deserialize(
                 descriptor,
                 serde_json::json!({"totalFavorite":"9007199254740993","isSentFavorite":true}),
+            )
+            .unwrap()
+        } else if query.method().name == "arena-rewards" {
+            DynamicMessage::deserialize(
+                descriptor,
+                serde_json::json!({
+                    "season": {"mp": "9", "maxPoint": "100"},
+                    "masterRanking": {"myRank": "7", "maxRank": "100"},
+                    "bandRankings": [{"bandId": "2", "myRank": "3", "maxRank": "50"}],
+                    "masterPromotionRewards": [{"arenaPromotionRewardId": "1"}],
+                    "bandPromotionRewards": [{"bandId": "2", "arenaPromotionRewardId": "1"}]
+                }),
             )
             .unwrap()
         } else {
@@ -218,6 +235,98 @@ async fn public_policy_and_diagnostics_are_authenticated_and_redacted() {
 }
 fn q() -> Query {
     Query::from_json("announcement", serde_json::json!({"id":"1"})).unwrap()
+}
+
+#[tokio::test]
+async fn arena_account_queries_are_raw_only_and_rewards_is_publicly_projected() {
+    let fake = Fake::new(Duration::ZERO);
+    let public = router_with_options(
+        fake.clone(),
+        Zeroizing::new(KEY.into()),
+        RouterOptions {
+            mode: projection::ResponseMode::Public,
+            managed: None,
+            access_log: false,
+        },
+        CacheOptions::default(),
+        CancellationToken::new(),
+    )
+    .unwrap();
+    for (path, body) in [
+        ("/v1/arena/top", serde_json::json!({"arenaSeasonId":"1"})),
+        (
+            "/v1/arena/my-rank",
+            serde_json::json!({"arenaSeasonId":"1"}),
+        ),
+        (
+            "/v1/arena/consecutive-wins",
+            serde_json::json!({"arenaSeasonId":"1"}),
+        ),
+        ("/v1/arena/matching-histories", serde_json::json!({})),
+    ] {
+        let response = public
+            .clone()
+            .oneshot(request(path, true, body))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN, "{path}");
+        let body: serde_json::Value =
+            serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes())
+                .unwrap();
+        assert_eq!(body["error"]["kind"], "response_policy", "{path}");
+    }
+    assert_eq!(fake.calls.load(Ordering::SeqCst), 0);
+    let response = public
+        .clone()
+        .oneshot(request(
+            "/v1/arena/rewards",
+            true,
+            serde_json::json!({"arenaSeasonId":"1"}),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let body: serde_json::Value =
+        serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();
+    assert_eq!(
+        body,
+        serde_json::json!({
+            "masterRanking": {"maxRank": "100"},
+            "bandRankings": [{"bandId": "2", "maxRank": "50"}]
+        })
+    );
+    let raw = router_with_options(
+        fake.clone(),
+        Zeroizing::new(KEY.into()),
+        RouterOptions {
+            mode: projection::ResponseMode::Raw,
+            managed: None,
+            access_log: false,
+        },
+        CacheOptions::default(),
+        CancellationToken::new(),
+    )
+    .unwrap();
+    for (path, body) in [
+        ("/v1/arena/top", serde_json::json!({"arenaSeasonId":"1"})),
+        (
+            "/v1/arena/my-rank",
+            serde_json::json!({"arenaSeasonId":"1"}),
+        ),
+        (
+            "/v1/arena/consecutive-wins",
+            serde_json::json!({"arenaSeasonId":"1"}),
+        ),
+        ("/v1/arena/matching-histories", serde_json::json!({})),
+    ] {
+        let response = raw
+            .clone()
+            .oneshot(request(path, true, body))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+    }
+    assert_eq!(fake.calls.load(Ordering::SeqCst), 5);
 }
 
 #[tokio::test]
@@ -392,6 +501,11 @@ async fn all_http_routes_and_openapi() {
         serde_json::json!({}),
         serde_json::json!({"arenaSeasonId":"1","rankingStart":"1","rankingEnd":"100"}),
         serde_json::json!({"musicId":"1","arenaSeasonId":"1"}),
+        serde_json::json!({"arenaSeasonId":"1"}),
+        serde_json::json!({"arenaSeasonId":"1"}),
+        serde_json::json!({"arenaSeasonId":"1"}),
+        serde_json::json!({"arenaSeasonId":"1"}),
+        serde_json::json!({}),
         serde_json::json!({"circleId":"1"}),
         serde_json::json!({}),
         serde_json::json!({"options":{}}),
@@ -417,7 +531,7 @@ async fn all_http_routes_and_openapi() {
             "{path}"
         );
     }
-    assert_eq!(fake.calls.load(Ordering::SeqCst), 16);
+    assert_eq!(fake.calls.load(Ordering::SeqCst), 21);
     let response = enabled
         .oneshot(
             Request::builder()
@@ -430,7 +544,7 @@ async fn all_http_routes_and_openapi() {
         .unwrap();
     let json: serde_json::Value =
         serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();
-    assert_eq!(json["paths"].as_object().unwrap().len(), 171);
+    assert_eq!(json["paths"].as_object().unwrap().len(), 221);
     for (path, name) in ROUTES {
         let method = moenotes_client::METHODS
             .iter()

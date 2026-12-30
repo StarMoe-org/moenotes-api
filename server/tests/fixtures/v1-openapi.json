@@ -60,6 +60,31 @@
         },
         "type": "object"
       },
+      "app.arena.ArenaMyRankRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaSeasonId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ArenaMyRankResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "lp": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaMyRankLeaguePoint"
+            },
+            "type": "array"
+          },
+          "mp": {
+            "$ref": "#/components/schemas/entity.ArenaMyRankMasterPoint"
+          }
+        },
+        "type": "object"
+      },
       "app.arena.ArenaRankingRequest": {
         "additionalProperties": false,
         "properties": {
@@ -92,6 +117,140 @@
           "ranking": {
             "items": {
               "$ref": "#/components/schemas/entity.ArenaRankingEntry"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ArenaRewardsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaSeasonId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ArenaRewardsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "bandRankings": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaBandRankings"
+            },
+            "type": "array"
+          },
+          "masterRanking": {
+            "$ref": "#/components/schemas/entity.ArenaMasterRanking"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ArenaTopRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaSeasonId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ArenaTopResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaConsecutiveWins": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaConsecutiveWins"
+            },
+            "type": "array"
+          },
+          "arenaDedicatedDecks": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaDedicatedDecks"
+            },
+            "type": "array"
+          },
+          "arenaPromotionRewardIds": {
+            "items": {
+              "pattern": "^-?[0-9]+$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "arenaRankingRewardIds": {
+            "items": {
+              "pattern": "^-?[0-9]+$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "arenaSeasonRewardIds": {
+            "items": {
+              "pattern": "^-?[0-9]+$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "beforeSeasonId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "dailyRewards": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaTopDailyRewards"
+            },
+            "type": "array"
+          },
+          "isShowSeasonResult": {
+            "type": "boolean"
+          },
+          "latestStatus": {
+            "$ref": "#/components/schemas/entity.ArenaTopLastStatus"
+          },
+          "lp": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaLp"
+            },
+            "type": "array"
+          },
+          "lpRankDiff": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaLpRankDiff"
+            },
+            "type": "array"
+          },
+          "mp": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "notification": {
+            "$ref": "#/components/schemas/entity.Notification"
+          },
+          "penaltyCount": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ConsecutiveWinsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaSeasonId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.ConsecutiveWinsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaConsecutiveWins": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaConsecutiveWins"
             },
             "type": "array"
           }
@@ -134,6 +293,23 @@
           "supports": {
             "items": {
               "$ref": "#/components/schemas/entity.ArenaDeckTrendSupportCard"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "app.arena.MatchingHistoriesRequest": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "app.arena.MatchingHistoriesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "matchingHistories": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaMatchingHistories"
             },
             "type": "array"
           }
@@ -594,6 +770,47 @@
         },
         "type": "object"
       },
+      "entity.ArenaBandPromotionRewards": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaPromotionRewardId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaBandRankings": {
+        "additionalProperties": false,
+        "properties": {
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "maxRank": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaConsecutiveWins": {
+        "additionalProperties": false,
+        "properties": {
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "entity.ArenaDeckTrendMemberCard": {
         "additionalProperties": false,
         "properties": {
@@ -614,6 +831,124 @@
         },
         "type": "object"
       },
+      "entity.ArenaDedicatedDecks": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaDedicatedDeckId": {
+            "type": "integer"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/entity.DeckCard"
+            },
+            "type": "array"
+          },
+          "isNew": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaLp": {
+        "additionalProperties": false,
+        "properties": {
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "point": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaLpRankDiff": {
+        "additionalProperties": false,
+        "properties": {
+          "afterRankId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "beforeRankId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaMasterPromotionRewards": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaPromotionRewardId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaMasterRanking": {
+        "additionalProperties": false,
+        "properties": {
+          "maxRank": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaMatchingHistories": {
+        "additionalProperties": false,
+        "properties": {
+          "matchingAt": {
+            "type": "string"
+          },
+          "matchingPlayers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaMyRankLeaguePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "point": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaMyRankMasterPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "entity.ArenaRankingEntry": {
         "additionalProperties": false,
         "properties": {
@@ -628,6 +963,64 @@
           },
           "rank": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaSeason": {
+        "additionalProperties": false,
+        "properties": {
+          "lp": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ArenaLp"
+            },
+            "type": "array"
+          },
+          "maxPoint": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "mp": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaTopDailyRewards": {
+        "additionalProperties": false,
+        "properties": {
+          "arenaDailyRewardId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.ArenaTopLastStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "bandId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.CharacterUnlockedCostume": {
+        "additionalProperties": false,
+        "properties": {
+          "characterId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "costumeGroupId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "gotAt": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -728,6 +1121,38 @@
         },
         "type": "object"
       },
+      "entity.ConvertedResource": {
+        "additionalProperties": false,
+        "properties": {
+          "convertedResource": {
+            "$ref": "#/components/schemas/entity.PresentResource"
+          },
+          "originalResource": {
+            "$ref": "#/components/schemas/entity.PresentResource"
+          }
+        },
+        "type": "object"
+      },
+      "entity.DeckCard": {
+        "additionalProperties": false,
+        "properties": {
+          "memberCardId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "performanceOrderIndex": {
+            "type": "integer"
+          },
+          "slotIndex": {
+            "type": "integer"
+          },
+          "supportCardId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "entity.DeckCardDetail": {
         "additionalProperties": false,
         "properties": {
@@ -808,6 +1233,19 @@
         },
         "type": "object"
       },
+      "entity.Item": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer"
+          },
+          "masterId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "entity.LotProbability": {
         "additionalProperties": false,
         "properties": {
@@ -816,6 +1254,101 @@
             "type": "string"
           },
           "probabilityPercent": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.MissionCounter": {
+        "additionalProperties": false,
+        "properties": {
+          "missionType": {
+            "type": "integer"
+          },
+          "param1": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "param2": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "progress": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "entity.Notification": {
+        "additionalProperties": false,
+        "properties": {
+          "characterUnlockedCostumes": {
+            "items": {
+              "$ref": "#/components/schemas/entity.CharacterUnlockedCostume"
+            },
+            "type": "array"
+          },
+          "convertedResources": {
+            "items": {
+              "$ref": "#/components/schemas/entity.ConvertedResource"
+            },
+            "type": "array"
+          },
+          "discardedResources": {
+            "items": {
+              "$ref": "#/components/schemas/entity.PresentResource"
+            },
+            "type": "array"
+          },
+          "hasExceededPresent": {
+            "type": "boolean"
+          },
+          "itemDiffs": {
+            "items": {
+              "$ref": "#/components/schemas/entity.Item"
+            },
+            "type": "array"
+          },
+          "missionCounterDiffs": {
+            "items": {
+              "$ref": "#/components/schemas/entity.MissionCounter"
+            },
+            "type": "array"
+          },
+          "missionCounterUpdates": {
+            "items": {
+              "$ref": "#/components/schemas/entity.MissionCounter"
+            },
+            "type": "array"
+          },
+          "offlineBonusStartAts": {
+            "items": {
+              "$ref": "#/components/schemas/entity.OfflineBonusStartAt"
+            },
+            "type": "array"
+          },
+          "postedPresents": {
+            "items": {
+              "$ref": "#/components/schemas/entity.Present"
+            },
+            "type": "array"
+          },
+          "vipPointChange": {
+            "$ref": "#/components/schemas/entity.VipPointChange"
+          }
+        },
+        "type": "object"
+      },
+      "entity.OfflineBonusStartAt": {
+        "additionalProperties": false,
+        "properties": {
+          "offlineBonusUnitId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "startAt": {
+            "pattern": "^-?[0-9]+$",
             "type": "string"
           }
         },
@@ -885,6 +1418,93 @@
           },
           "rankExp": {
             "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "entity.Present": {
+        "additionalProperties": false,
+        "properties": {
+          "expireAt": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "postAt": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "presentId": {
+            "pattern": "^[0-9]+$",
+            "type": "string"
+          },
+          "presentResource": {
+            "$ref": "#/components/schemas/entity.PresentResource"
+          },
+          "title": {
+            "$ref": "#/components/schemas/entity.PresentTitle"
+          }
+        },
+        "type": "object"
+      },
+      "entity.PresentResource": {
+        "additionalProperties": false,
+        "properties": {
+          "resourceCount": {
+            "type": "integer"
+          },
+          "resourceId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
+          },
+          "resourceType": {
+            "oneOf": [
+              {
+                "enum": [
+                  "RESOURCE_TYPE_UNSPECIFIED",
+                  "RESOURCE_TYPE_ITEM",
+                  "RESOURCE_TYPE_MEMBER_CARD",
+                  "RESOURCE_TYPE_SUPPORT_CARD",
+                  "RESOURCE_TYPE_VOICE",
+                  "RESOURCE_TYPE_LOGIN_BONUS",
+                  "RESOURCE_TYPE_SUBSCRIPTION",
+                  "RESOURCE_TYPE_GACHA_POINT",
+                  "RESOURCE_TYPE_MUSIC",
+                  "RESOURCE_TYPE_STAMP",
+                  "RESOURCE_TYPE_PREMIUM_PASS",
+                  "RESOURCE_TYPE_EVENT_MEDAL",
+                  "RESOURCE_TYPE_LANE_SKIN",
+                  "RESOURCE_TYPE_NOTE_SKIN",
+                  "RESOURCE_TYPE_NOTE_EFFECT_SKIN",
+                  "RESOURCE_TYPE_NOTE_SE_GROUP",
+                  "RESOURCE_TYPE_VIP_POINT",
+                  "RESOURCE_TYPE_DEGREE",
+                  "RESOURCE_TYPE_BACKGROUND",
+                  "RESOURCE_TYPE_SPOT",
+                  "RESOURCE_TYPE_CHARACTER_UNLOCKED_COSTUME"
+                ],
+                "type": "string"
+              },
+              {
+                "format": "int32",
+                "type": "integer"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "entity.PresentTitle": {
+        "additionalProperties": false,
+        "properties": {
+          "presentParam1": {
+            "type": "string"
+          },
+          "presentParam2": {
+            "type": "string"
+          },
+          "presentTypeId": {
+            "pattern": "^-?[0-9]+$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -995,6 +1615,18 @@
               "type": "string"
             },
             "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "entity.VipPointChange": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "integer"
+          },
+          "before": {
+            "type": "integer"
           }
         },
         "type": "object"
@@ -1222,7 +1854,7 @@
             "explode": true,
             "in": "query",
             "name": "musicId",
-            "required": true,
+            "required": false,
             "schema": {
               "pattern": "^-?[0-9]+$",
               "type": "string"
@@ -1386,6 +2018,91 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/app.arena.ArenaRankingResponse"
+                }
+              }
+            },
+            "description": "Raw protobuf JSON; 64-bit integers are strings. Fetch time is Unix milliseconds.",
+            "headers": {
+              "X-Moenotes-Cache": {
+                "schema": {
+                  "enum": [
+                    "HIT",
+                    "MISS",
+                    "COALESCED"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Moenotes-Fetched-At": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query"
+          },
+          "401": {
+            "description": "Missing or invalid HTTP API key"
+          },
+          "403": {
+            "description": "Route prohibited by response policy"
+          },
+          "404": {
+            "description": "Route disabled or unknown"
+          },
+          "405": {
+            "description": "Only GET is supported; HEAD does not query upstream"
+          },
+          "429": {
+            "description": "Local request queue full"
+          },
+          "502": {
+            "description": "Upstream business, transport or protocol error"
+          },
+          "503": {
+            "description": "Upstream session or availability blocked"
+          },
+          "504": {
+            "description": "Request deadline exceeded"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "tags": [
+          "read queries"
+        ]
+      }
+    },
+    "/v1/arena/rewards": {
+      "get": {
+        "description": "No request body. Public mode removes unapproved/account-specific fields; raw mode is operator-only. Query string limited to 8192 bytes and 256 parameters.",
+        "operationId": "arena-rewards",
+        "parameters": [
+          {
+            "deprecated": false,
+            "description": "Single occurrence only. Nested filters use dotted field names.",
+            "explode": true,
+            "in": "query",
+            "name": "arenaSeasonId",
+            "required": true,
+            "schema": {
+              "pattern": "^-?[0-9]+$",
+              "type": "string"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app.arena.ArenaRewardsResponse"
                 }
               }
             },

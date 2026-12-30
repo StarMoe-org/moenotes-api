@@ -47,7 +47,15 @@ pub fn document_for(mode: crate::projection::ResponseMode) -> Value {
         }}));
     }
     if mode == crate::projection::ResponseMode::Public {
-        paths.remove("/v1/circles/recommended");
+        for path in [
+            "/v1/circles/recommended",
+            "/v1/arena/top",
+            "/v1/arena/my-rank",
+            "/v1/arena/consecutive-wins",
+            "/v1/arena/matching-histories",
+        ] {
+            paths.remove(path);
+        }
         for (name, field) in [
             ("app.event.GetChallengeMusicRankingResponse", "myRank"),
             ("app.event.GetChallengeMusicRankingResponse", "myScore"),
@@ -60,6 +68,11 @@ pub fn document_for(mode: crate::projection::ResponseMode) -> Value {
             ),
             // Added in the 1.1.0 snapshot but not in the public allowlist.
             ("entity.Announcement", "platform"),
+            ("app.arena.ArenaRewardsResponse", "season"),
+            ("app.arena.ArenaRewardsResponse", "masterPromotionRewards"),
+            ("app.arena.ArenaRewardsResponse", "bandPromotionRewards"),
+            ("entity.ArenaMasterRanking", "myRank"),
+            ("entity.ArenaBandRankings", "myRank"),
         ] {
             if let Some(properties) = schemas
                 .get_mut(name)

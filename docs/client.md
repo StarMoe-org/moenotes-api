@@ -4,7 +4,7 @@
 
 The checked-in descriptor is the source of truth for wire field numbers, types,
 presence and RPC paths. `moenotes-proto::generated` contains prost message types.
-`Query` enumerates the 16 HTTP-eligible operations and three support operations;
+`Query` enumerates the 21 HTTP-eligible operations and three support operations;
 its variants accept the corresponding generated request type. The client exposes
 `Client::query` and cancellable `QueryClient::execute`, not gameplay write APIs.
 Explicit authentication methods are separate; see [SDK login](sdk-login.md).
@@ -24,7 +24,12 @@ limits: positive IDs/ranks, at most 100 ranks/account IDs/pickup selections, at 
 search requires the options message (an empty options object is allowed).
 Deprecated probability product_id must remain zero. Pickup order and duplicates
 are preserved. Arena band presence is preserved, including explicitly supplied 0;
-the library does not silently reproduce UI normalization/filtering.
+the library does not silently reproduce UI normalization/filtering. `DeckTrend`
+requires a positive `arenaSeasonId` and either a positive `bandId`, a positive
+`musicId` (deprecated), or both; negative values are rejected. The read-only
+arena queries `ArenaRewards`, `ArenaTop`, `ArenaMyRank`, `ConsecutiveWins` and
+`MatchingHistories` require a positive `arenaSeasonId` where applicable, and no
+Arena write RPC is exposed.
 
 ## Credentials and Origins
 

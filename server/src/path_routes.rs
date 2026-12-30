@@ -112,6 +112,34 @@ pub(crate) const ROUTES: &[Route] = &[
         ],
     },
     Route {
+        path: "/v1/arena/{arenaSeasonId}/band/{bandId}/deck-trend",
+        method: "deck-trend",
+        fields: &[
+            ("arenaSeasonId", "arenaSeasonId", false),
+            ("bandId", "bandId", false),
+        ],
+    },
+    Route {
+        path: "/v1/arena/{arenaSeasonId}/rewards",
+        method: "arena-rewards",
+        fields: &[("arenaSeasonId", "arenaSeasonId", false)],
+    },
+    Route {
+        path: "/v1/arena/{arenaSeasonId}/top",
+        method: "arena-top",
+        fields: &[("arenaSeasonId", "arenaSeasonId", false)],
+    },
+    Route {
+        path: "/v1/arena/{arenaSeasonId}/my-rank",
+        method: "arena-my-rank",
+        fields: &[("arenaSeasonId", "arenaSeasonId", false)],
+    },
+    Route {
+        path: "/v1/arena/{arenaSeasonId}/consecutive-wins",
+        method: "arena-consecutive-wins",
+        fields: &[("arenaSeasonId", "arenaSeasonId", false)],
+    },
+    Route {
         path: "/v1/circle/{circleId}",
         method: "circle",
         fields: &[("circleId", "circleId", false)],

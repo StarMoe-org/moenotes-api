@@ -275,6 +275,7 @@ protobuf default omission; sample shapes below are structural, not real response
 | `/v1/event/challenge-total-ranking` | `eventId` | `players[]`: `playerData`, `score` (int32), `highScoreDeck` |
 | `/v1/music/ranking` | `musicId` | `players[]`: `playerData`, `score` (int32), `highScoreDeck` |
 | `/v1/arena/ranking` | `arenaSeasonId`, `rankingStart`, `rankingEnd`; optional `bandId` | `ranking[]`: `profile`, `deck`, `rank` (int32), `point` (int32); `maxRank` (int64 string) |
+| `/v1/arena/rewards` | `arenaSeasonId` | `masterRanking.maxRank`, `bandRankings[].{bandId, maxRank}` (public); raw adds `season`, `myRank` and promotion rewards |
 
 Music/challenge rows have no `rank` field, nor do those routes accept a requested
 rank range or difficulty. List position is not a documented tie-aware server rank.
@@ -300,10 +301,11 @@ gateway does not read them. The JP 1.4.0 client shows and loads the board only
 when `_eventType == 1 (ChallengeLive)` and `!_isTotalMusicRankingDisabled`.
 
 The route exists in the international 1.1.0 snapshot and in the bundled JP
-snapshot. The JP snapshot keeps its 1.0.3 base and refreshes `entity/event.proto`
-and `app/event/event_service.proto` from the JP 1.4.0 client (versionCode 10075),
-which declares `GetChallengeMusicTotalRanking` with the same message schema as
-1.1.0; `jp` is therefore accepted and forwarded like other regions. Live
+snapshot. The JP snapshot keeps its 1.0.3 base and refreshes `entity/event.proto`,
+`app/event/event_service.proto` and `app/arena/arena_service.proto` from the JP
+1.4.0 client (versionCode 10075), which declares
+`GetChallengeMusicTotalRanking` with the same message schema as 1.1.0; `jp` is
+therefore accepted and forwarded like other regions. Live
 sample verification of the JP board is pending; live behavior for an event
 whose total board is disabled remains unverified.
 
@@ -313,6 +315,36 @@ must be positive, `rankingEnd >= rankingStart`, and
 These are local validation rules; upstream endpoint inclusivity remains unverified.
 Omitting `bandId` differs from explicitly supplying zero. The gateway does not
 apply the native UI's master-data rank filtering or renumber the returned rows.
+
+### Arena rewards and account queries
+
+`/v1/arena/rewards` (path alias `/v1/arena/{arenaSeasonId}/rewards`) is available
+in public and raw modes. Public mode uses a fail-closed whitelist that returns
+only the global census fields `masterRanking.maxRank` and
+`bandRankings[].{bandId, maxRank}`; `myRank`, `season`,
+`masterPromotionRewards` and `bandPromotionRewards` are removed. Raw mode returns
+the full `ArenaRewardsResponse`.
+
+Four additional read-only arena queries are **raw mode only** and return 403
+`response_policy` in public mode because they expose account-specific state:
+
+| Route | Parameters | Response fields (raw) |
+| --- | --- | --- |
+| `/v1/arena/top` | `arenaSeasonId` | `ArenaTopResponse` (`latestStatus`, `mp`, `lp`, rewards, `penaltyCount`, `notification`, fields 11-14, ...) |
+| `/v1/arena/my-rank` | `arenaSeasonId` | `ArenaMyRankResponse` (`mp`, `lp[]`) |
+| `/v1/arena/consecutive-wins` | `arenaSeasonId` | `ConsecutiveWinsResponse` (`arenaConsecutiveWins[]`) |
+| `/v1/arena/matching-histories` | none | `MatchingHistoriesResponse` (`matchingHistories[]`) |
+
+Readable aliases exist for the first three under
+`/v1/arena/{arenaSeasonId}/{top,my-rank,consecutive-wins}` and for all explicit
+regions. Matching histories is query-only. No Arena write RPC is exposed.
+
+`/v1/arena/deck-trend` is keyed by `(arenaSeasonId, bandId)`; `musicId` is
+deprecated in the descriptor but still accepted. A request must provide a
+positive `bandId`, a positive `musicId`, or both; only `arenaSeasonId` is
+required at query-parameter parse time. Readable aliases are
+`/v1/arena/{arenaSeasonId}/band/{bandId}/deck-trend` and
+`/v1/arena/{arenaSeasonId}/music/{musicId}/deck-trend`.
 
 ## OpenAPI for developer tools
 

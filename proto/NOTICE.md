@@ -30,20 +30,28 @@ the official binary is byte-equivalent.
 
 `jp-descriptors.pb` is independently recovered from Android
 `com.bushiroad.sirius` 1.0.3 / 10050 (117 files, 50 services and 249 unary
-methods), with two files refreshed from `com.bushiroad.sirius` 1.4.0 / 10075:
-`entity/event.proto` (from `App.Protobuf.Entity.EventReflection$$.cctor`) and
+methods), with three files refreshed from `com.bushiroad.sirius` 1.4.0 / 10075:
+`entity/event.proto` (from `App.Protobuf.Entity.EventReflection$$.cctor`),
 `app/event/event_service.proto` (from
-`App.Protobuf.Event.EventServiceReflection$$.cctor`). The refreshed files add
-`GetChallengeMusicTotalRanking`, `GetTryEvent`, `VisitTop`,
-`ReceiveEventGlobalAchievementReward`, `entity.ChallengeMusicScore` and the
-try-event messages, bringing the snapshot to 117 files, 50 services and 253
-unary methods. Every 1.0.3 file, service, method and existing field is retained.
-SHA-256: `ab624db5c0b016a35f404ed7db4fe74377c41dc0682ff4004e028bc14d1440a5`.
+`App.Protobuf.Event.EventServiceReflection$$.cctor`) and
+`app/arena/arena_service.proto` (from
+`App.Protobuf.Arena.ArenaServiceReflection$$.cctor`, RVA `0x58DF168`). The
+refreshed event files add `GetChallengeMusicTotalRanking`, `GetTryEvent`,
+`VisitTop`, `ReceiveEventGlobalAchievementReward`, `entity.ChallengeMusicScore`
+and the try-event messages. The refreshed arena file adds
+`ReportSeasonResultShown`, `ReceivePromotionReward`,
+`DeckTrendRequest.band_id` (field 3, int64, with `music_id` marked
+`deprecated = true`), `ArenaTopResponse` fields 11-14 and
+`ReportPenaltyResponse` fields 1-9; it depends on the existing
+`entity/arena.proto` and `entity/notification.proto`. The snapshot contains
+117 files, 50 services and 255 unary methods (111,722 bytes). Every 1.0.3 file,
+service, method and existing field is retained.
+SHA-256: `5f94d0e015af2fb3788ceef507dd2e05a32467807bd08e8d6c00028fd6ba368e`.
 JP uses a separate runtime descriptor pool; it is never merged into the
 international pool. Compatible query request types remain a shared facade,
 with JP-specific service routing and response decoding. The JP 1.4.0
-`GetChallengeMusicTotalRanking` messages match the international 1.1.0 schema,
-so the query is accepted for `jp`.
+`GetChallengeMusicTotalRanking` and arena messages match the international
+1.1.0 schema, so those queries are accepted for `jp`.
 
 The snapshot is not an official published API specification. Its third-party
 contents and generated protocol definitions are NOT claimed as original MIT

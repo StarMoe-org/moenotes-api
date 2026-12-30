@@ -56,7 +56,12 @@ queries! {
     Announcement, app::announcement::GetRequest, "announcement", "app.announcement.AnnouncementService", "Get", "app.announcement.GetRequest", "app.announcement.GetResponse", true, true;
     Announcements, app::announcement::GetListRequest, "announcements", "app.announcement.AnnouncementService", "GetList", "app.announcement.GetListRequest", "app.announcement.GetListResponse", true, true;
     ArenaRanking, app::arena::ArenaRankingRequest, "arena-ranking", "app.arena.ArenaService", "ArenaRanking", "app.arena.ArenaRankingRequest", "app.arena.ArenaRankingResponse", false, true;
+    ArenaRewards, app::arena::ArenaRewardsRequest, "arena-rewards", "app.arena.ArenaService", "ArenaRewards", "app.arena.ArenaRewardsRequest", "app.arena.ArenaRewardsResponse", false, true;
+    ArenaTop, app::arena::ArenaTopRequest, "arena-top", "app.arena.ArenaService", "ArenaTop", "app.arena.ArenaTopRequest", "app.arena.ArenaTopResponse", false, true;
+    ArenaMyRank, app::arena::ArenaMyRankRequest, "arena-my-rank", "app.arena.ArenaService", "ArenaMyRank", "app.arena.ArenaMyRankRequest", "app.arena.ArenaMyRankResponse", false, true;
+    ConsecutiveWins, app::arena::ConsecutiveWinsRequest, "arena-consecutive-wins", "app.arena.ArenaService", "ConsecutiveWins", "app.arena.ConsecutiveWinsRequest", "app.arena.ConsecutiveWinsResponse", false, true;
     DeckTrend, app::arena::DeckTrendRequest, "deck-trend", "app.arena.ArenaService", "DeckTrend", "app.arena.DeckTrendRequest", "app.arena.DeckTrendResponse", false, true;
+    MatchingHistories, app::arena::MatchingHistoriesRequest, "arena-matching-histories", "app.arena.ArenaService", "MatchingHistories", "app.arena.MatchingHistoriesRequest", "app.arena.MatchingHistoriesResponse", false, true;
     Circle, app::circle::GetCircleRequest, "circle", "app.circle.CircleService", "GetCircleDetail", "app.circle.GetCircleRequest", "app.circle.GetCircleResponse", false, true;
     CircleRecommendations, app::circle::GetRecommendedCircleListRequest, "circle-recommendations", "app.circle.CircleService", "GetRecommendedCircleList", "app.circle.GetRecommendedCircleListRequest", "app.circle.GetRecommendedCircleListResponse", false, true;
     CircleSearch, app::circle::SearchRequest, "circle-search", "app.circle.CircleService", "Search", "app.circle.SearchRequest", "app.circle.SearchResponse", false, true;
@@ -105,10 +110,20 @@ impl Query {
                     && r.ranking_end >= r.ranking_start
                     && r.ranking_end - r.ranking_start < 100
             }
-            // 1.1.0 marks arena_music_id/music_id deprecated and adds band_id, but the
-            // gateway keeps the established request shape until live evidence exists.
+            Self::ArenaRewards(r) => r.arena_season_id > 0,
+            Self::ArenaTop(r) => r.arena_season_id > 0,
+            Self::ArenaMyRank(r) => r.arena_season_id > 0,
+            Self::ConsecutiveWins(r) => r.arena_season_id > 0,
+            // 1.1.0 marks music_id deprecated and adds band_id; live upstream
+            // evidence shows DeckTrend is keyed by (arenaSeasonId, bandId).
+            // Accept either positive key (or both) for existing callers.
             #[allow(deprecated)]
-            Self::DeckTrend(r) => r.music_id > 0 && r.arena_season_id > 0,
+            Self::DeckTrend(r) => {
+                r.arena_season_id > 0
+                    && r.band_id >= 0
+                    && r.music_id >= 0
+                    && (r.band_id > 0 || r.music_id > 0)
+            }
             Self::Circle(r) => r.circle_id > 0,
             Self::CircleSearch(r) => r.options.as_ref().is_some_and(|o| o.name.len() <= 256),
             Self::ChallengeRanking(r) => r.challenge_music_id > 0,

@@ -6,7 +6,7 @@ with SemVer prerelease suffixes. This is still a prerelease, not a production SL
 
 ## Contract
 
-The sixteen GET paths, documented query names, repeated-key array encoding, integer
+The twenty-one GET query paths, documented query names, repeated-key array encoding, integer
 precision, authentication, error categories, cache/correlation headers, public
 field policy and no-store behavior form the v1 baseline. Operator command names,
 configuration keys and snapshot formats are also compatibility-controlled.
@@ -56,12 +56,12 @@ retained deliberately (see below). Reviewed public-contract effects:
 - New route `GET /v1/event/challenge-total-ranking?eventId=...` and its readable
   alias `/v1/event/{eventId}/challenge-total-ranking`, including region prefixes.
   It is a new endpoint, not a reinterpretation of an existing one.
-- `/v1/arena/deck-trend` gains the optional `bandId` int32 parameter, because the
+- `/v1/arena/deck-trend` gains the optional `bandId` int64 parameter, because the
   1.1.0 `DeckTrendRequest` adds field 3. The gateway forwards it unchanged and
   still accepts requests without it; omitting it is not the same as sending 0.
 - The same request marks `musicId` as deprecated in the descriptor, so the
-  generated OpenAPI parameter now reports `deprecated: true`. The parameter is
-  still required and still forwarded; nothing is removed or renamed.
+  generated OpenAPI parameter now reports `deprecated: true`. As of alpha.15,
+  callers may provide a positive `bandId`, a positive `musicId`, or both.
 - `entity.Announcement` gains `platform` in 1.1.0. It is **not** in the public
   allowlist, so it is pruned from the public OpenAPI schema and never returned in
   public mode. Raw mode may expose it.
@@ -89,3 +89,39 @@ JP service, method or field is removed or altered. JP therefore accepts the
 existing `challenge-total-ranking` query and its readable path alias; the HTTP
 response schema is unchanged because it already used the 1.1.0 schema. Live JP
 responses remain unverified.
+
+### JP arena-service refresh and Arena read queries (unreleased)
+
+`app/arena/arena_service.proto` in `proto/jp-descriptors.pb` is also refreshed
+from the JP 1.4.0 sample, bringing the JP pool to 255 unary methods (was 253;
+117 files, 50 services). The refreshed file adds `ReportSeasonResultShown`,
+`ReceivePromotionReward`, `DeckTrendRequest.band_id` (field 3, int64, with
+`music_id` marked deprecated), `ArenaTopResponse` fields 11-14 and
+`ReportPenaltyResponse` fields 1-9. It is byte-equivalent to the international
+1.1.0 `app/arena/arena_service.proto`; every existing JP service, method and
+field is retained.
+
+The gateway adds five read-only Arena queries as compatible additions:
+
+- `GET /v1/arena/rewards?arenaSeasonId=...` (path alias
+  `/v1/arena/{arenaSeasonId}/rewards`) is available in both public and raw
+  modes. Public mode uses a fail-closed whitelist that keeps only
+  `masterRanking.maxRank` and `bandRankings[].{bandId, maxRank}`, stripping
+  `myRank`, `season` and promotion reward lists.
+- `GET /v1/arena/top?arenaSeasonId=...`,
+  `GET /v1/arena/my-rank?arenaSeasonId=...`,
+  `GET /v1/arena/consecutive-wins?arenaSeasonId=...` (with readable
+  `/v1/arena/{arenaSeasonId}/{top,my-rank,consecutive-wins}` aliases) and
+  `GET /v1/arena/matching-histories` return 403 `response_policy` in public
+  mode and are available only in raw mode. They expose account-specific state.
+
+No Arena write RPC (`ReportPenalty`, `SaveDedicatedDecks`,
+`ReportSeasonResultShown`, `ReceivePromotionReward`) is exposed.
+
+`deck-trend` validation is relaxed to accept a positive `bandId`, a positive
+`musicId`, or both, with only `arenaSeasonId` required at query-parameter parse
+time; a request with neither positive key is rejected locally. Existing
+`musicId` query and path callers remain compatible. The new readable alias
+`/v1/arena/{arenaSeasonId}/band/{bandId}/deck-trend` is additive. In OpenAPI,
+`musicId` is no longer marked required (it remains deprecated) and `bandId`
+remains an optional query parameter.

@@ -53,6 +53,11 @@ fn fixtures() -> Vec<(&'static str, serde_json::Value)> {
             "arena-ranking",
             json!({"arenaSeasonId":"5","bandId":"0","rankingStart":"1","rankingEnd":"100"}),
         ),
+        ("arena-rewards", json!({"arenaSeasonId":"5"})),
+        ("arena-top", json!({"arenaSeasonId":"5"})),
+        ("arena-my-rank", json!({"arenaSeasonId":"5"})),
+        ("arena-consecutive-wins", json!({"arenaSeasonId":"5"})),
+        ("arena-matching-histories", json!({})),
         ("deck-trend", json!({"musicId":"7","arenaSeasonId":"5"})),
         ("circle", json!({"circleId":"18446744073709551615"})),
         ("circle-recommendations", json!({})),
@@ -188,14 +193,14 @@ async fn all_queries_over_local_grpc_and_conditional_headers() {
             );
         }
     }
-    assert_eq!(calls.lock().unwrap().len(), 19);
+    assert_eq!(calls.lock().unwrap().len(), 24);
     let ids = calls
         .lock()
         .unwrap()
         .iter()
         .map(|(_, _, m)| m.get("x-request-id").unwrap().to_str().unwrap().to_owned())
         .collect::<std::collections::HashSet<_>>();
-    assert_eq!(ids.len(), 19);
+    assert_eq!(ids.len(), 24);
     drop(client);
     stop.cancel();
     server.await.unwrap();
@@ -447,7 +452,55 @@ fn origins_credentials_and_strict_requests() {
         .is_err()
     );
     assert!(Query::from_json("circle-search", serde_json::json!({})).is_err());
-    assert_eq!(METHODS.iter().filter(|m| m.http).count(), 16);
+    assert_eq!(METHODS.iter().filter(|m| m.http).count(), 21);
+}
+
+#[test]
+fn deck_trend_accepts_band_or_music_and_arena_queries_require_positive_season() {
+    use serde_json::json;
+    for valid in [
+        json!({"arenaSeasonId":"5","bandId":"2"}),
+        json!({"arenaSeasonId":"5","musicId":"7"}),
+        json!({"arenaSeasonId":"5","musicId":"7","bandId":"2"}),
+        json!({"arenaSeasonId":"5","musicId":"7","bandId":"0"}),
+    ] {
+        assert!(
+            Query::from_json("deck-trend", valid.clone()).is_ok(),
+            "{valid}"
+        );
+    }
+    for invalid in [
+        json!({"arenaSeasonId":"5"}),
+        json!({"arenaSeasonId":"5","bandId":"0"}),
+        json!({"arenaSeasonId":"5","musicId":"0"}),
+        json!({"arenaSeasonId":"5","bandId":"-1","musicId":"7"}),
+        json!({"arenaSeasonId":"5","musicId":"-1","bandId":"2"}),
+        json!({"arenaSeasonId":"0","bandId":"2"}),
+        json!({"bandId":"2"}),
+    ] {
+        assert!(
+            Query::from_json("deck-trend", invalid.clone()).is_err(),
+            "{invalid}"
+        );
+    }
+    for name in [
+        "arena-rewards",
+        "arena-top",
+        "arena-my-rank",
+        "arena-consecutive-wins",
+    ] {
+        assert!(
+            Query::from_json(name, json!({"arenaSeasonId":"5"})).is_ok(),
+            "{name}"
+        );
+        assert!(
+            Query::from_json(name, json!({"arenaSeasonId":"0"})).is_err(),
+            "{name}"
+        );
+        assert!(Query::from_json(name, json!({})).is_err(), "{name}");
+    }
+    assert!(Query::from_json("arena-matching-histories", json!({})).is_ok());
+    assert!(Query::from_json("arena-matching-histories", json!({"arenaSeasonId":"5"})).is_err());
 }
 
 #[test]

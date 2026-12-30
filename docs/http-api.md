@@ -38,7 +38,12 @@ SHA-256 hash of the HTTP key and compares hashes in constant time. Restart the
 process to rotate a key or reload configuration. Never pass keys as URL parameters.
 
 Public mode recursively whitelists fields, excludes myRank/myScore/isSentFavorite,
-and rejects personalized circle recommendations with 403. It does not anonymize
+and rejects personalized circle recommendations with 403. It also rejects the
+account-specific Arena queries `arena-top`, `arena-my-rank`,
+`arena-consecutive-wins` and `arena-matching-histories` with 403
+`response_policy`; `arena-rewards` is public but keeps only global census fields
+(`masterRanking.maxRank` and `bandRankings[].{bandId, maxRank}`), stripping
+`myRank`, `season` and promotion rewards. Public mode does not anonymize
 public player IDs or guarantee account-independent results. Raw response mode is
 deliberately not a shared public projection. Account-specific
 fields are retained, including recommendation results and favorite status. Only
@@ -83,7 +88,12 @@ encoding for text; a literal `+` must be encoded as `%2B`.
 | `/event/challenge-total-ranking` | `eventId` |
 | `/event/deck` | `playerId` (string), `eventId` |
 | `/arena/ranking` | `arenaSeasonId`, `rankingStart`, `rankingEnd`, optional `bandId` |
-| `/arena/deck-trend` | `musicId`, `arenaSeasonId` |
+| `/arena/deck-trend` | `arenaSeasonId`, and either `bandId` or deprecated `musicId` (or both) |
+| `/arena/rewards` | `arenaSeasonId` (public mode keeps only global census fields) |
+| `/arena/top` | `arenaSeasonId` (raw mode only) |
+| `/arena/my-rank` | `arenaSeasonId` (raw mode only) |
+| `/arena/consecutive-wins` | `arenaSeasonId` (raw mode only) |
+| `/arena/matching-histories` | None (raw mode only) |
 | `/circle` | `circleId` (uint64) |
 | `/circles/recommended` | None |
 | `/circles/search` | optional `options.name`, `options.memberRange`, `options.joinRule`, `options.playStyle` |

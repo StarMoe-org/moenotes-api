@@ -2,8 +2,8 @@
 
 An experimental Rust client and HTTP query gateway for Our Notes, based on
 static analysis of Android `com.bilibili.sirius` 1.1.0 and
-`com.bushiroad.sirius` 1.0.3 protocols, with the JP `app/event` descriptors
-refreshed from JP 1.4.0.
+`com.bushiroad.sirius` 1.0.3 protocols, with the JP `app/event` and
+`app/arena` descriptors refreshed from JP 1.4.0.
 
 JP uses a separate game-credential import under `accounts/jp/`; international
 SDK password inputs use `accounts/international/`. Explicit JP query routes,
@@ -24,7 +24,7 @@ an independent project, not an official or endorsed API.
 
 - `moenotes-proto`: reproducible message generation and protobuf JSON reflection
   from a checked-in descriptor snapshot. No `protoc` installation required.
-- `moenotes-client`: 16 audited query operations plus server discovery, version
+- `moenotes-client`: 21 audited query operations plus server discovery, version
   lookup and `Whoami`; HTTPS gRPC, explicit credential injection, cancellation,
   session isolation, bounded serial scheduling and classified errors. Explicit
   Android SDK-callback import, pre-login and game-login exchange have explicit operator commands.
@@ -44,14 +44,18 @@ Regional credentials, versions and caches are isolated. See [path routes](docs/p
 and [multi-region configuration](docs/configuration.md#multiple-regions).
 
 Queries cover profiles, favorites, event PT rankings and decks, song rankings,
-arena rankings and card trends, circles, gacha probabilities and announcements.
+arena rankings, rewards, card trends and account boards, circles, gacha
+probabilities and announcements.
 There are no gameplay write operations, arbitrary RPC proxy, complete SDK/social
 login workflow, database, historical collector or master-data enrichment. JP support
 uses a separately validated protocol and credential import; full endpoint coverage is not claimed. Explicit game login can create an account or affect an
 existing session; it is not a read-only query and has no HTTP route.
 
 HTTP defaults to a recursive public-field whitelist, omitting `myRank`, `myScore`
-and `isSentFavorite`. Personalized recommendations are disabled in public mode.
+and `isSentFavorite`. Personalized recommendations and account-specific arena
+queries (`arena-top`, `arena-my-rank`, `arena-consecutive-wins`,
+`arena-matching-histories`) are disabled in public mode; `arena-rewards` keeps
+only global census fields.
 `response_mode="raw"` retains original responses for trusted operators only.
 All query modes require a bearer key. Public mode is not anonymization.
 

@@ -26,8 +26,8 @@ with the profile prefix. Successful automatic/explicit-region responses include
 ## Calls Without Query Parameters
 
 The following synthetic examples use the default configured region except for
-profile lookup. Put `/tw`, `/en` or `/kr` after `/v1` to select another configured
-region, e.g. `/v1/en/event/123/ranking/1,10,100`.
+profile lookup. Put `/tw`, `/en`, `/kr` or `/jp` after `/v1` to select another
+configured region, e.g. `/v1/en/event/123/ranking/1,10,100`.
 
 | Operation | Example path |
 | --- | --- |
@@ -46,11 +46,20 @@ region, e.g. `/v1/en/event/123/ranking/1,10,100`.
 | Event deck (player ID) | `/v1/event/123/deck/example-player-id` |
 | Arena ranking range | `/v1/arena/7/ranking/1/100` |
 | Arena ranking with band filter | `/v1/arena/7/ranking/1/100/band/2` |
-| Arena deck trend | `/v1/arena/7/music/69/deck-trend` |
+| Arena deck trend by music (deprecated key) | `/v1/arena/7/music/69/deck-trend` |
+| Arena deck trend by band | `/v1/arena/7/band/2/deck-trend` |
+| Arena rewards (global census in public mode) | `/v1/arena/7/rewards` |
+| Arena top (raw mode only) | `/v1/arena/7/top` |
+| Arena own rank (raw mode only) | `/v1/arena/7/my-rank` |
+| Arena consecutive wins (raw mode only) | `/v1/arena/7/consecutive-wins` |
 | Circle detail | `/v1/circle/123` |
 | Circle search by name | `/v1/circles/search/Example%20Circle` |
 | Circle search, no filters | `/v1/circles/search` |
 | Personalized circle recommendations (raw mode only) | `/v1/circles/recommended` |
+
+`arena-matching-histories` is query-only (`/v1/arena/matching-histories`, no
+parameters, raw mode only) and has no readable path alias. Public mode returns
+403 `response_policy` for the raw-only arena and recommendation routes.
 
 Lists in a path use commas and retain order and duplicates. IDs remain decimal
 strings, without floating-point conversion. Empty list items, more than 100 items,
@@ -87,7 +96,8 @@ from the default region. A failed or unconfigured region never falls back elsewh
 | 503 | `region_unconfigured` | Recognized target region has no configured backend |
 
 Other upstream/cache/error behavior matches [HTTP API](http-api.md). POST/HEAD do
-not execute queries. Public mode also rejects regional recommendations. Authentication
+not execute queries. Public mode also rejects regional recommendations and
+account-specific Arena routes. Authentication
 is checked before revealing region availability. Logs use route names, not ID paths.
 Authenticated `/v1/status` includes per-region `ready` and `session` diagnostics;
 `/readyz` continues to describe the default backend, so a disabled/expired secondary

@@ -4,6 +4,24 @@ Version numbers follow MAJOR.MINOR.PATCH. Pre-release APIs are experimental.
 
 ## Unreleased
 
+## 0.1.0-alpha.15 - 2026-12-30
+
+- Refresh `app/arena/arena_service.proto` in the JP protocol snapshot from the
+  JP 1.4.0 sample (versionCode 10075), bringing the JP pool to 117 files,
+  50 services and 255 unary methods. The refreshed file adds
+  `DeckTrendRequest.band_id`, `ArenaTopResponse` fields 11-14,
+  `ReportSeasonResultShown` and `ReceivePromotionReward`; no existing JP
+  service, method or field is removed.
+- Add five read-only Arena queries: `arena-rewards` (public mode keeps only
+  global `masterRanking.maxRank` and `bandRankings[].{bandId, maxRank}`),
+  plus `arena-top`, `arena-my-rank`, `arena-consecutive-wins` and
+  `arena-matching-histories`, which are raw mode only and return 403 in public
+  mode. Each has a query route and, except matching histories, a readable path
+  alias; no write operations are exposed.
+- Accept `bandId` or `musicId` (or both) for `deck-trend`; only `arenaSeasonId`
+  is required at query parsing. Add `/v1/arena/{arenaSeasonId}/band/{bandId}/deck-trend`
+  alongside the existing music path alias and keep `musicId` callers working.
+
 ## 0.1.0-alpha.14 - 2026-12-30
 
 - Refresh `entity/event.proto` and `app/event/event_service.proto` in the JP
