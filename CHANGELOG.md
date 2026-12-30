@@ -2,6 +2,20 @@
 
 Version numbers follow MAJOR.MINOR.PATCH. Pre-release APIs are experimental.
 
+## Unreleased
+
+## 0.1.0-alpha.14 - 2026-12-30
+
+- Refresh `entity/event.proto` and `app/event/event_service.proto` in the JP
+  protocol snapshot from the JP 1.4.0 sample (versionCode 10075). The JP pool
+  keeps its 1.0.3 base and all existing services, methods and fields, and gains
+  `GetChallengeMusicTotalRanking` and the related event messages (117 files,
+  50 services, 253 unary methods).
+- Accept `challenge-total-ranking` for `jp` instead of rejecting it locally,
+  enabling `GET /v1/event/challenge-total-ranking?eventId=...` and its readable
+  path alias on JP backends. Live JP board responses remain unverified.
+- Update the JP configuration example and documentation to client version 1.4.0.
+
 ## 0.1.0-alpha.13 - 2026-10-28
 
 - Refresh the bundled protocol snapshot to the Android 1.1.0 sample: 125 files,

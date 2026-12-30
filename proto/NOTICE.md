@@ -29,12 +29,21 @@ The 1.1.0 sample is a **third-party re-signed APK** (debug/test certificate,
 the official binary is byte-equivalent.
 
 `jp-descriptors.pb` is independently recovered from Android
-`com.bushiroad.sirius` 1.0.3 / 10050: 117 files, 50 services and 249 unary methods.
-SHA-256: `5dd2127265b32eb3cfb6cdf60ed3bf34d9138faea7c768f8714adcc5ce827ce5`.
+`com.bushiroad.sirius` 1.0.3 / 10050 (117 files, 50 services and 249 unary
+methods), with two files refreshed from `com.bushiroad.sirius` 1.4.0 / 10075:
+`entity/event.proto` (from `App.Protobuf.Entity.EventReflection$$.cctor`) and
+`app/event/event_service.proto` (from
+`App.Protobuf.Event.EventServiceReflection$$.cctor`). The refreshed files add
+`GetChallengeMusicTotalRanking`, `GetTryEvent`, `VisitTop`,
+`ReceiveEventGlobalAchievementReward`, `entity.ChallengeMusicScore` and the
+try-event messages, bringing the snapshot to 117 files, 50 services and 253
+unary methods. Every 1.0.3 file, service, method and existing field is retained.
+SHA-256: `ab624db5c0b016a35f404ed7db4fe74377c41dc0682ff4004e028bc14d1440a5`.
 JP uses a separate runtime descriptor pool; it is never merged into the
 international pool. Compatible query request types remain a shared facade,
-with JP-specific service routing and response decoding. The JP snapshot predates
-`GetChallengeMusicTotalRanking`, so that query is rejected for `jp`.
+with JP-specific service routing and response decoding. The JP 1.4.0
+`GetChallengeMusicTotalRanking` messages match the international 1.1.0 schema,
+so the query is accepted for `jp`.
 
 The snapshot is not an official published API specification. Its third-party
 contents and generated protocol definitions are NOT claimed as original MIT

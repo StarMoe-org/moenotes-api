@@ -75,3 +75,17 @@ retained deliberately (see below). Reviewed public-contract effects:
 
 The 1.1.0 APK sample is a third-party re-signed build; its client descriptors are
 used as protocol evidence, not as proof of official binary equivalence.
+
+### JP event-service refresh from 1.4.0 (unreleased)
+
+`proto/jp-descriptors.pb` keeps its JP 1.0.3 base (117 files, 50 services) and
+refreshes `entity/event.proto` and `app/event/event_service.proto` from the JP
+1.4.0 sample (versionCode 10075), bringing the JP pool to 253 unary methods
+(was 249). The change is additive: `GetChallengeMusicTotalRanking`,
+`GetTryEvent`, `VisitTop` and `ReceiveEventGlobalAchievementReward` join
+`app.event.EventService`, together with `entity.ChallengeMusicScore`,
+`entity.EventGlobalAchievementReward` and the try-event messages. No existing
+JP service, method or field is removed or altered. JP therefore accepts the
+existing `challenge-total-ranking` query and its readable path alias; the HTTP
+response schema is unchanged because it already used the 1.1.0 schema. Live JP
+responses remain unverified.

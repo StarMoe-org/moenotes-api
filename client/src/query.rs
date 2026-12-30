@@ -85,10 +85,6 @@ impl Query {
             if matches!(self, Self::ServerList(_)) {
                 return Err(invalid());
             }
-            // The JP client (1.0.3) has no total-music-ranking RPC or message.
-            if matches!(self, Self::ChallengeTotalRanking(_)) {
-                return Err(invalid());
-            }
             if matches!(self, Self::Profiles(_)) {
                 method.path = "/app.player.PlayerService/GetPlayerList";
                 method.input = "app.player.GetPlayerListRequest";

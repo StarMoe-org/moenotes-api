@@ -1,8 +1,9 @@
 # moenotes-api
 
 An experimental Rust client and HTTP query gateway for Our Notes, based on
-static analysis of Android `com.bilibili.sirius` 1.0.1 and
-`com.bushiroad.sirius` 1.0.3 protocols.
+static analysis of Android `com.bilibili.sirius` 1.1.0 and
+`com.bushiroad.sirius` 1.0.3 protocols, with the JP `app/event` descriptors
+refreshed from JP 1.4.0.
 
 JP uses a separate game-credential import under `accounts/jp/`; international
 SDK password inputs use `accounts/international/`. Explicit JP query routes,

@@ -46,7 +46,7 @@ region = "jp"
 origin = "https://api.bang-dream-on.jp"
 allowed_origins = ["https://api.bang-dream-on.jp"]
 platform = "android"
-client_version = "1.0.3"
+client_version = "1.4.0"
 ```
 
 To distribute requests across multiple JP accounts, replace `selected` with

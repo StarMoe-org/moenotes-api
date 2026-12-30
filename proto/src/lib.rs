@@ -147,6 +147,76 @@ mod tests {
         );
     }
 
+    #[test]
+    fn jp_challenge_total_ranking_and_live_ranking_are_reflected() {
+        let jp = pool_for_region("jp");
+        assert_eq!(jp.files().count(), 117);
+        assert_eq!(jp.services().map(|s| s.methods().len()).sum::<usize>(), 253);
+        let service = jp.get_service_by_name("app.event.EventService").unwrap();
+        let rpc = service
+            .methods()
+            .find(|m| m.name() == "GetChallengeMusicTotalRanking")
+            .unwrap();
+        assert_eq!(
+            rpc.input().full_name(),
+            "app.event.GetChallengeMusicTotalRankingRequest"
+        );
+        assert_eq!(
+            rpc.output().full_name(),
+            "app.event.GetChallengeMusicTotalRankingResponse"
+        );
+        let request = rpc.input();
+        let event = request.get_field_by_name("event_id").unwrap();
+        assert_eq!(event.number(), 1);
+        assert_eq!(event.kind(), prost_reflect::Kind::Int64);
+        let response = rpc.output();
+        let players = response.get_field_by_name("players").unwrap();
+        assert!(players.is_list());
+        assert_eq!(players.number(), 1);
+        assert_eq!(
+            players.kind().as_message().unwrap().full_name(),
+            "app.event.ChallengeMusicTotalRankingPlayer"
+        );
+        assert_eq!(response.get_field_by_name("my_rank").unwrap().number(), 2);
+        assert_eq!(response.get_field_by_name("my_score").unwrap().number(), 3);
+        let row = jp
+            .get_message_by_name("app.event.ChallengeMusicTotalRankingPlayer")
+            .unwrap();
+        assert_eq!(
+            row.get_field_by_name("player_data")
+                .unwrap()
+                .kind()
+                .as_message()
+                .unwrap()
+                .full_name(),
+            "entity.PlayerSimpleProfile"
+        );
+        assert_eq!(row.get_field_by_name("score").unwrap().number(), 2);
+        assert_eq!(
+            row.get_field_by_name("high_score_deck")
+                .unwrap()
+                .kind()
+                .as_message()
+                .unwrap()
+                .full_name(),
+            "entity.DeckDetail"
+        );
+        let live = jp
+            .get_service_by_name("app.livemusic.LiveMusicService")
+            .unwrap();
+        let ranking = live.methods().find(|m| m.name() == "GetRanking").unwrap();
+        assert_eq!(
+            ranking.input().full_name(),
+            "app.livemusic.GetRankingRequest"
+        );
+        assert_eq!(
+            ranking.output().full_name(),
+            "app.livemusic.GetRankingResponse"
+        );
+        let player = jp.get_service_by_name("app.player.PlayerService").unwrap();
+        assert!(player.methods().any(|m| m.name() == "GetPlayerList"));
+    }
+
     /// The 1.1.0 client descriptors no longer contain these; the snapshot keeps
     /// them so the existing gateway surface does not silently lose an endpoint.
     #[test]
